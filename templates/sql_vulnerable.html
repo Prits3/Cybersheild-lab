@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}SQL Injection — CyberShield{% endblock %}
+{% block breadcrumb %}SQL Injection{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">
+    <span class="page-title-icon">🗄</span>
+    SQL Injection — Authentication Bypass
+    <span class="risk-badge risk-critical">CVSS 9.8</span>
+  </h1>
+  <p class="page-subtitle">
+    Demonstrates how unsanitised user input manipulates an SQL query to bypass authentication
+    and expose the entire database. Compare with the
+    <a href="/sql-secure">Secure Version →</a>
+  </p>
+</div>
+
+<div class="alert danger">
+  <span class="alert-icon">⚡</span>
+  <div>
+    <strong>Vulnerable mode active.</strong> The login form executes raw user input directly
+    inside an SQL query. Any SQL syntax you type becomes part of the query.
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Login form -->
+  <div class="panel" style="margin-bottom:0">
+    <div class="panel-header">
+      <span class="panel-title"><span class="panel-title-icon">🔓</span> Vulnerable Login Form</span>
+    </div>
+    <div class="panel-body">
+      <form method="POST">
+        <div class="form-group">
+          <label class="form-label">USERNAME</label>
+          <input class="form-input mono" name="username" id="uField"
+                 placeholder="Try: ' OR '1'='1" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">PASSWORD</label>
+          <input class="form-input mono" name="password" id="pField"
+                 placeholder="Anything works with the payload" autocomplete="off" />
+        </div>
+        <button type="submit" class="btn btn-danger btn-full">⚡ Attempt Login (Unsafe)</button>
+      </form>
+
+      <div style="margin-top:20px">
+        <div class="form-label" style="margin-bottom:8px">QUICK PAYLOADS — CLICK TO FILL</div>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <button class="btn btn-ghost btn-sm" onclick="fill(`' OR '1'='1`, 'x')">
+            <code style="flex:1;text-align:left">' OR '1'='1</code>
+            <span class="text3">dump all rows</span>
+          </button>
+          <button class="btn btn-ghost btn-sm" onclick="fill(`admin' --`, 'x')">
+            <code style="flex:1;text-align:left">admin' --</code>
+            <span class="text3">bypass as admin</span>
+          </button>
+          <button class="btn btn-ghost btn-sm" onclick="fill(`' OR 1=1 --`, 'x')">
+            <code style="flex:1;text-align:left">' OR 1=1 --</code>
+            <span class="text3">always-true WHERE</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Explanation -->
+  <div class="panel" style="margin-bottom:0">
+    <div class="panel-header">
+      <span class="panel-title"><span class="panel-title-icon">📖</span> How the Attack Works</span>
+    </div>
+    <div class="panel-body">
+      <p class="text2 mb16" style="font-size:13px;line-height:1.7">
+        The server builds the SQL query by string-concatenating your input directly:
+      </p>
+      <div class="code-block danger mb16">SELECT * FROM demo_users
+WHERE username='<strong>[YOUR INPUT]</strong>'
+AND   password='<strong>[YOUR INPUT]</strong>'</div>
+
+      <p class="text2 mb8" style="font-size:13px">When you enter <code>' OR '1'='1</code> the query becomes:</p>
+      <div class="code-block danger mb16">SELECT * FROM demo_users
+WHERE username='' OR '1'='1'
+AND   password='x'</div>
+
+      <p class="text2" style="font-size:13px;line-height:1.7">
+        <code>'1'='1'</code> is always true, so the WHERE clause matches <em>every row</em> —
+        all four accounts are returned, including the admin with its plaintext password.
+      </p>
+
+      <div class="result-box danger mt16" style="font-size:12px">
+        <strong>Business impact:</strong> An attacker gains admin access with no valid credentials.
+        Full database exposure. Rated CVSS 9.8 — Critical.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Query used -->
+{% if query_used %}
+<div class="panel mt12">
+  <div class="panel-header">
+    <span class="panel-title"><span class="panel-title-icon">🔍</span> Query Actually Executed</span>
+    <span class="risk-badge risk-critical">RAW CONCATENATION</span>
+  </div>
+  <div class="panel-body">
+    <div class="code-block danger">{{ query_used }}</div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Error -->
+{% if error %}
+<div class="alert danger mt8">
+  <span class="alert-icon">❌</span>
+  <div><strong>SQL Error:</strong> {{ error }}</div>
+</div>
+{% endif %}
+
+<!-- Results -->
+{% if result is not none %}
+<div class="panel mt12">
+  <div class="panel-header">
+    <span class="panel-title">
+      <span class="panel-title-icon">📋</span>
+      Query Result — {{ result|length }} row(s) returned
+    </span>
+    {% if result|length > 0 %}
+    <span class="risk-badge risk-critical">⚡ AUTHENTICATION BYPASSED</span>
+    {% else %}
+    <span class="risk-badge risk-low">NO ROWS — try a payload above</span>
+    {% endif %}
+  </div>
+  <div class="panel-body">
+    {% if result|length > 0 %}
+    <div class="result-table-wrap">
+      <table class="result-table">
+        <thead>
+          <tr>
+            <th>ID</th><th>USERNAME</th><th>PASSWORD (PLAINTEXT)</th><th>ROLE</th><th>NOTES</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in result %}
+          <tr>
+            <td class="mono">{{ row.id }}</td>
+            <td><strong>{{ row.username }}</strong></td>
+            <td><span class="risk-badge risk-critical">{{ row.password }}</span></td>
+            <td>{{ row.role }}</td>
+            <td class="text3">{{ row.notes }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="result-box danger mt16">
+      ⚠️ <strong>All {{ result|length }} account(s) exposed</strong> — including plaintext passwords.
+      This is exactly what an attacker sees when the injection succeeds.
+    </div>
+    {% else %}
+    <div class="result-box info">Login failed — no matching rows. Try one of the payloads above.</div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<!-- The fix -->
+<div class="panel mt12">
+  <div class="panel-header">
+    <span class="panel-title"><span class="panel-title-icon">🔒</span> The Fix — Parameterized Queries</span>
+  </div>
+  <div class="panel-body">
+    <div class="code-block safe mb16">cursor.execute(
+    "SELECT * FROM demo_users WHERE username=? AND password=?",
+    (username, password)   # values are data, never SQL syntax
+)</div>
+    <p class="text2" style="font-size:13px;line-height:1.7">
+      The <code>?</code> placeholders tell the database to treat values as <em>data</em>, not as SQL.
+      No matter what the attacker types, the query structure cannot change.
+    </p>
+    <div style="margin-top:16px">
+      <a href="/sql-secure" class="btn btn-primary">🔒 Try the Secure Version →</a>
+    </div>
+  </div>
+</div>
+
+<div class="disclaimer-box">
+  <span class="disclaimer-icon">⚠️</span>
+  <div>
+    <strong>Ethical Use Only</strong>
+    <p>This demo targets a local SQLite database with fake data only. Never attempt SQL injection
+    against any real system without explicit written authorisation.</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function fill(u, p) {
+  document.getElementById('uField').value = u;
+  document.getElementById('pField').value = p;
+}
+</script>
+{% endblock %}

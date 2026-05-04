@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% block title %}Expo Guide — CyberShield{% endblock %}
+{% block breadcrumb %}Expo Guide{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">
+    <span class="page-title-icon">🎤</span>
+    Expo Demo Guide
+    <span class="risk-badge risk-info">PRESENTER MODE</span>
+  </h1>
+  <p class="page-subtitle">
+    Step-by-step walkthrough for live demonstrations — each section covers one attack,
+    the exact payload to use, and the key point to explain to the audience.
+  </p>
+</div>
+
+<div class="alert info mb24">
+  <span class="alert-icon">💡</span>
+  <div>
+    <strong style="color:var(--accent)">Tip:</strong>
+    Enable <strong>Expo Mode</strong> in the sidebar footer to enlarge text for screen visibility.
+    All demos run 100% offline — no internet connection required.
+  </div>
+</div>
+
+<!-- 3-minute demo script -->
+<div class="panel mb24">
+  <div class="panel-header">
+    <span class="panel-title"><span class="panel-title-icon">🎬</span> 3-Minute Demo Script</span>
+    <span class="risk-badge risk-info">TELEPROMPTER</span>
+  </div>
+  <div class="panel-body">
+    <p style="font-size:13px;color:var(--text2);margin-bottom:18px;line-height:1.6">
+      Read each section aloud as you navigate the lab. Times are approximate — adjust pace to your audience.
+    </p>
+
+    <div class="step-card">
+      <div class="script-time">0:00</div>
+      <div>
+        <div class="step-title">Opening — 30 seconds</div>
+        <div class="step-desc">
+          "Today I'm going to show you how attackers break into web applications using real techniques —
+          and then show you exactly how to stop them. Everything you see runs on my laptop against a
+          fake database. No real systems, no real data. This is the same kind of vulnerability
+          assessment a professional penetration tester delivers to a client."
+        </div>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="script-time">0:30</div>
+      <div>
+        <div class="step-title">SQL Injection — 45 seconds</div>
+        <div class="step-desc">
+          "This is a login form connected to a real database. Watch what happens when I type
+          <code>' OR '1'='1</code> as the username. [Execute the payload.] Every account in the database
+          was just returned — including the admin password in plain text — without knowing a single real credential.
+          This is SQL Injection, and it sits in the OWASP Top 10. Now watch the secure version.
+          [Switch to /sql-secure, submit same payload.] Zero results. The fix is one line of code:
+          parameterized queries."
+        </div>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="script-time">1:15</div>
+      <div>
+        <div class="step-title">XSS — 45 seconds</div>
+        <div class="step-desc">
+          "Now I'm going to inject JavaScript into a comment field.
+          [Paste the img onerror payload and submit.] That alert fired — and it would fire for
+          every single visitor who loads this page. An attacker could steal session cookies,
+          redirect users to a phishing site, or silently exfiltrate data. This is Stored XSS —
+          it persists in the database. [Switch to /xss-secure, same payload.] It renders as
+          harmless visible text. HTML escaping: one function call, problem eliminated."
+        </div>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="script-time">2:00</div>
+      <div>
+        <div class="step-title">Password Analyzer — 30 seconds</div>
+        <div class="step-desc">
+          "Modern GPUs test 10 billion passwords per second.
+          [Click <em>password</em>.] Cracked instantly.
+          [Click <em>P@ssw0rd</em>.] Still in every dictionary list.
+          [Click the 16-character password.] Decades to crack.
+          Length beats complexity every time. 65% of breaches involve
+          weak or reused passwords — this makes that risk visible."
+        </div>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="script-time">2:30</div>
+      <div>
+        <div class="step-title">Security Report — 20 seconds</div>
+        <div class="step-desc">
+          "This is the format of a real penetration-test report — what a security consultant
+          hands to a client at the end of an engagement.
+          [Click a vulnerability card to expand it.]
+          CVSS score, business impact, remediation. The goal isn't just finding vulnerabilities —
+          it's translating technical risk into business decisions."
+        </div>
+      </div>
+    </div>
+
+    <div class="step-card" style="margin-bottom:0">
+      <div class="script-time">2:50</div>
+      <div>
+        <div class="step-title">Closing / Q&A — 10 seconds</div>
+        <div class="step-desc">
+          "Everything you saw — the attacks, the fixes, the report — is what cybersecurity
+          professionals do every day. I'm happy to take questions, run any demo again,
+          or walk through the code behind any of it."
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick launch -->
+<div class="panel mb24">
+  <div class="panel-header">
+    <span class="panel-title"><span class="panel-title-icon">🚀</span> Quick Launch</span>
+  </div>
+  <div class="panel-body" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px">
+    <a href="/sql-injection"     class="btn btn-danger  btn-full">⚡ SQL Injection Lab</a>
+    <a href="/xss-demo"          class="btn btn-warning btn-full">💬 XSS Lab</a>
+    <a href="/password-analyzer" class="btn btn-outline btn-full">🔐 Password Analyzer</a>
+    <a href="/dashboard"         class="btn btn-ghost   btn-full">📊 Security Report</a>
+  </div>
+</div>
+
+<!-- Steps -->
+<div class="step-card">
+  <div class="step-num">01</div>
+  <div>
+    <div class="step-title">Open the Dashboard</div>
+    <div class="step-desc">
+      Start at <code>/</code> (the homepage). Point out the four risk-severity stat cards
+      (2 Critical, 1 High, 1 Medium) and explain that these mirror a real penetration-test report.
+      The terminal animation on the right simulates what automated security scanners produce —
+      this gives the audience a sense of what professional tools look like in practice.
+      <div style="margin-top:10px">
+        <span class="risk-badge risk-info">Key point</span>
+        <span class="text3" style="font-size:12px;margin-left:8px">
+          Real pen-tests produce exactly this kind of risk breakdown, delivered as a written report.
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="step-card">
+  <div class="step-num">02</div>
+  <div>
+    <div class="step-title">SQL Injection — Authentication Bypass</div>
+    <div class="step-desc">
+      Navigate to <strong>SQL Injection</strong> in the sidebar. In the <em>Username</em> field type:
+      <div class="code-block danger" style="margin:10px 0;font-size:15px">' OR '1'='1</div>
+      Leave the password as anything and click <em>Attempt Login (Unsafe)</em>.
+      All four database rows are returned — including <code>admin</code> with its plaintext password
+      visible in the table. Point out the raw SQL query shown on screen.
+      Then click <em>Secure Version</em> to show the same payload returning zero rows.
+      <div style="margin-top:10px">
+        <span class="risk-badge risk-critical">CVSS 9.8</span>
+        <span class="text3" style="font-size:12px;margin-left:8px">
+          A single quote breaks the WHERE clause. Parameterized queries stop it completely.
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="step-card">
+  <div class="step-num">03</div>
+  <div>
+    <div class="step-title">XSS — Injecting JavaScript into the DOM</div>
+    <div class="step-desc">
+      Navigate to <strong>XSS Demo</strong>. In the <em>Comment</em> field paste:
+      <div class="code-block danger" style="margin:10px 0;font-size:14px">&lt;img src=x onerror="alert('XSS — cookie: ' + document.cookie)"&gt;</div>
+      Click <em>Post Comment (Unsafe)</em>. An alert box fires immediately — the injected script
+      executed in the browser. Explain that every future visitor to this page would also trigger it.
+      Switch to <em>Secure Version</em> and post the same payload — it renders as harmless visible text.
+      <div style="margin-top:10px">
+        <span class="risk-badge risk-high">CVSS 7.4</span>
+        <span class="text3" style="font-size:12px;margin-left:8px">
+          Stored XSS persists and executes for every visitor. HTML escaping stops it.
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="step-card">
+  <div class="step-num">04</div>
+  <div>
+    <div class="step-title">Password Strength — Real-World Attack Simulation</div>
+    <div class="step-desc">
+      Navigate to <strong>Password Analyzer</strong>. Click the demo buttons in order:
+      <code>password</code> (Very Weak — cracked instantly), then <code>P@ssw0rd</code>
+      (Moderate — still a well-known dictionary word), then <code>xK#9mL!2qR@vN5pZ</code>
+      (Very Strong — decades to crack with current hardware).
+      Walk through the checklist and crack-time estimate for each, pointing out how
+      the meter and colour change.
+      <div style="margin-top:10px">
+        <span class="risk-badge risk-medium">CVSS 5.3</span>
+        <span class="text3" style="font-size:12px;margin-left:8px">
+          65% of breaches involve weak or reused passwords — length beats complexity.
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="step-card">
+  <div class="step-num">05</div>
+  <div>
+    <div class="step-title">Security Report — Consultant-Style Summary</div>
+    <div class="step-desc">
+      Navigate to <strong>Security Report</strong>. Explain that this is the format of a real
+      penetration-test report handed to a client at the end of an engagement.
+      Click any vulnerability card to expand the business impact and remediation sections.
+      Point out the CVSS scores, severity badges, and the live demo links inside each finding.
+      <div style="margin-top:10px">
+        <span class="risk-badge risk-info">Key point</span>
+        <span class="text3" style="font-size:12px;margin-left:8px">
+          Real clients receive this kind of report — findings, impact, remediation, and CVSS scores.
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Key messages -->
+<div class="panel mt8">
+  <div class="panel-header">
+    <span class="panel-title"><span class="panel-title-icon">💬</span> Key Messages for Q&amp;A</span>
+  </div>
+  <div class="panel-body" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">
+    <div class="result-box info">
+      <strong>Everything runs locally</strong> — no external calls, no real data, no internet needed.
+    </div>
+    <div class="result-box info">
+      <strong>All vulnerabilities are intentional</strong> — this is a controlled teaching environment.
+    </div>
+    <div class="result-box info">
+      <strong>Real fixes are shown side-by-side</strong> — parameterized queries, HTML escaping, bcrypt.
+    </div>
+    <div class="result-box info">
+      <strong>Ethical hacking requires written permission</strong> — never test systems you don't own.
+    </div>
+  </div>
+</div>
+
+<div class="disclaimer-box">
+  <span class="disclaimer-icon">⚠️</span>
+  <div>
+    <strong>Ethical Use Only</strong>
+    <p>
+      This tool is for education and awareness only. All attack demonstrations target a local
+      SQLite database with fake data. Do not reproduce these techniques against any real system
+      without explicit written authorisation from the system owner.
+    </p>
+  </div>
+</div>
+{% endblock %}

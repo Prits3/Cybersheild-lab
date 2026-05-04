@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Security Report — CyberShield{% endblock %}
+{% block breadcrumb %}Security Report{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">
+    <span class="page-title-icon">📊</span>
+    Security Assessment Report
+    <span class="risk-badge risk-info">{{ vulnerabilities|length }} FINDINGS</span>
+  </h1>
+  <p class="page-subtitle">
+    This mirrors the structure of a real penetration-test report delivered to a client.
+    Click any finding to expand business impact and remediation guidance.
+  </p>
+</div>
+
+<!-- Summary stats -->
+{% set crits  = vulnerabilities | selectattr('risk', 'equalto', 'Critical') | list %}
+{% set highs  = vulnerabilities | selectattr('risk', 'equalto', 'High')     | list %}
+{% set meds   = vulnerabilities | selectattr('risk', 'equalto', 'Medium')   | list %}
+{% set lows   = vulnerabilities | selectattr('risk', 'equalto', 'Low')      | list %}
+
+<div class="stat-grid">
+  <div class="stat-card critical">
+    <div class="stat-value">{{ crits|length }}</div>
+    <div class="stat-label">Critical</div>
+  </div>
+  <div class="stat-card high">
+    <div class="stat-value">{{ highs|length }}</div>
+    <div class="stat-label">High</div>
+  </div>
+  <div class="stat-card medium">
+    <div class="stat-value">{{ meds|length }}</div>
+    <div class="stat-label">Medium</div>
+  </div>
+  <div class="stat-card low">
+    <div class="stat-value">{{ lows|length }}</div>
+    <div class="stat-label">Low</div>
+  </div>
+</div>
+
+<div class="alert info mb24">
+  <span class="alert-icon">💡</span>
+  <div>
+    <strong>How to read this report:</strong> Each finding includes an ID, CVSS score,
+    affected location, business impact, and remediation. CVSS scores run from 0.0 (info)
+    to 10.0 (critical). Click any row to expand it.
+  </div>
+</div>
+
+<!-- Findings -->
+{% for v in vulnerabilities %}
+{% set rc = v.risk | lower %}
+<div class="vuln-card" id="vuln-{{ v.id }}">
+  <div class="vuln-header" onclick="this.parentElement.classList.toggle('open')">
+    <span class="vuln-id">{{ v.id }}</span>
+    <span class="vuln-name">{{ v.name }}</span>
+    <span class="risk-badge risk-{{ rc }}" style="margin-right:6px">{{ v.risk }}</span>
+    <span class="vuln-cvss">{{ "%.1f"|format(v.cvss) }}</span>
+    <span class="vuln-chevron">›</span>
+  </div>
+  <div class="vuln-body">
+    <div class="vuln-detail-grid">
+      <div>
+        <div class="vuln-detail-label">Affected Location</div>
+        <div class="vuln-detail-value mono" style="font-size:13px">{{ v.location }}</div>
+      </div>
+      <div>
+        <div class="vuln-detail-label">CVSS Score</div>
+        <div class="vuln-detail-value">
+          <span class="mono" style="font-size:22px;font-weight:800;color:
+            {%- if v.cvss >= 9.0 %}var(--critical)
+            {%- elif v.cvss >= 7.0 %}var(--high)
+            {%- elif v.cvss >= 4.0 %}var(--medium)
+            {%- else %}var(--low)
+            {%- endif %}">{{ "%.1f"|format(v.cvss) }}</span>
+          <span class="risk-badge risk-{{ rc }}" style="margin-left:8px">{{ v.risk }}</span>
+        </div>
+      </div>
+      <div>
+        <div class="vuln-detail-label">Business Impact</div>
+        <div class="vuln-detail-value text2" style="font-size:13px">{{ v.impact }}</div>
+      </div>
+      <div>
+        <div class="vuln-detail-label">Remediation</div>
+        <div class="vuln-detail-value text2" style="font-size:13px">{{ v.fix }}</div>
+      </div>
+    </div>
+    {% if v.demo %}
+    <div style="margin-top:16px">
+      <a href="{{ v.demo }}" class="btn btn-outline btn-sm">⚡ Try Live Demo →</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+
+<!-- Executive summary -->
+<div class="panel mt8">
+  <div class="panel-header">
+    <span class="panel-title"><span class="panel-title-icon">📋</span> Executive Summary</span>
+    <button class="btn btn-outline btn-sm" id="exportReportBtn">📄 Export Report</button>
+  </div>
+  <div class="panel-body">
+    <p style="font-size:13px;color:var(--text2);line-height:1.9;margin-bottom:16px">
+      The CyberShield Lab assessment identified
+      <strong style="color:var(--text1)">{{ vulnerabilities|length }} vulnerabilities</strong>,
+      including <strong style="color:var(--critical)">{{ crits|length }} Critical</strong> and
+      <strong style="color:var(--high)">{{ highs|length }} High</strong> severity findings.
+      The most significant risks are <strong style="color:var(--text1)">SQL Injection (CVSS 9.8)</strong>
+      and <strong style="color:var(--text1)">Plaintext Password Storage (CVSS 9.1)</strong>,
+      both of which allow an attacker to compromise the entire database with minimal effort.
+    </p>
+    <p style="font-size:13px;color:var(--text2);line-height:1.9">
+      <strong style="color:var(--text1)">Priority remediation actions:</strong>
+      Replace all string-concatenated SQL queries with parameterized statements,
+      implement password hashing with bcrypt or argon2,
+      escape all user-supplied output before rendering,
+      and add standard HTTP security headers (CSP, HSTS, X-Frame-Options, X-Content-Type-Options).
+    </p>
+    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+      <a href="/sql-injection"     class="btn btn-danger btn-sm">⚡ SQL Injection Demo</a>
+      <a href="/xss-demo"          class="btn btn-warning btn-sm">💬 XSS Demo</a>
+      <a href="/password-analyzer" class="btn btn-outline btn-sm">🔐 Password Analyzer</a>
+      <a href="/expo-guide"        class="btn btn-ghost btn-sm">🎤 Expo Guide</a>
+    </div>
+  </div>
+</div>
+
+<div class="disclaimer-box">
+  <span class="disclaimer-icon">⚠️</span>
+  <div>
+    <strong>Ethical Use Only</strong>
+    <p>This report demonstrates the format of a real penetration-test engagement.
+    All findings target a controlled local environment with fake data.</p>
+  </div>
+</div>
+{% endblock %}

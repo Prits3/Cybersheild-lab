@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}SQL Injection — Secure Version — CyberShield{% endblock %}
+{% block breadcrumb %}SQL Injection — Secure{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">
+    <span class="page-title-icon">🔒</span>
+    SQL Injection — Secure Version
+    <span class="risk-badge risk-low">FIXED</span>
+  </h1>
+  <p class="page-subtitle">
+    Parameterized queries prevent injection by separating SQL structure from data values.
+    Try the same payloads — none of them work here. Compare with the
+    <a href="/sql-injection">Vulnerable Version →</a>
+  </p>
+</div>
+
+<div class="alert success">
+  <span class="alert-icon">✅</span>
+  <div>
+    <strong>Secure mode.</strong> This form uses parameterized queries.
+    User input is passed as data, not interpolated into the SQL string.
+    Only exact username + password matches return a row.
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="panel" style="margin-bottom:0">
+    <div class="panel-header">
+      <span class="panel-title"><span class="panel-title-icon">🔒</span> Secure Login Form</span>
+    </div>
+    <div class="panel-body">
+      <form method="POST">
+        <div class="form-group">
+          <label class="form-label">USERNAME</label>
+          <input class="form-input mono" name="username" id="uField"
+                 placeholder="Try any injection payload" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">PASSWORD</label>
+          <input class="form-input mono" name="password" id="pField"
+                 placeholder="Injection won't help here" autocomplete="off" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">🔒 Attempt Login (Secure)</button>
+      </form>
+
+      <div style="margin-top:20px">
+        <div class="form-label" style="margin-bottom:8px">TEST — NONE OF THESE WILL WORK</div>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <button class="btn btn-ghost btn-sm" onclick="fill(`' OR '1'='1`, 'x')">
+            <code style="flex:1;text-align:left">' OR '1'='1</code>
+            <span class="text3">injection blocked</span>
+          </button>
+          <button class="btn btn-ghost btn-sm" onclick="fill(`admin' --`, 'x')">
+            <code style="flex:1;text-align:left">admin' --</code>
+            <span class="text3">injection blocked</span>
+          </button>
+          <button class="btn btn-ghost btn-sm" onclick="fill('admin', 'admin123')">
+            <code style="flex:1;text-align:left">admin / admin123</code>
+            <span class="text3 accent">real credentials ✓</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:0">
+    <div class="panel-header">
+      <span class="panel-title"><span class="panel-title-icon">📖</span> Why This Is Safe</span>
+    </div>
+    <div class="panel-body">
+      <p class="text2 mb16" style="font-size:13px;line-height:1.7">
+        The query uses <code>?</code> placeholders. Values are passed to the database
+        separately — they are never embedded in the SQL string:
+      </p>
+      <div class="code-block safe mb16">cursor.execute(
+  "SELECT * FROM demo_users
+   WHERE username=? AND password=?",
+  (username, password)
+)</div>
+      <p class="text2" style="font-size:13px;line-height:1.7">
+        Even if the attacker types <code>' OR '1'='1</code>, the entire string is treated
+        as a literal username value — not parsed as SQL. The query structure is fixed at
+        the point of compilation, not at runtime.
+      </p>
+      <div class="result-box success mt16" style="font-size:12px">
+        <strong>Remediation:</strong> Always use parameterized queries or an ORM.
+        Never concatenate user input into SQL strings — even for non-string values.
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if query_used %}
+<div class="panel mt12">
+  <div class="panel-header">
+    <span class="panel-title"><span class="panel-title-icon">🔍</span> Query Executed</span>
+    <span class="risk-badge risk-low">PARAMETERIZED</span>
+  </div>
+  <div class="panel-body">
+    <div class="code-block safe">{{ query_used }}</div>
+    <p class="text3 mt8" style="font-size:12px">
+      The <code>?</code> placeholders were filled with your literal input — never parsed as SQL.
+    </p>
+  </div>
+</div>
+{% endif %}
+
+{% if error %}
+<div class="alert danger mt8">
+  <span class="alert-icon">❌</span>
+  <div><strong>SQL Error:</strong> {{ error }}</div>
+</div>
+{% endif %}
+
+{% if result is not none %}
+<div class="panel mt12">
+  <div class="panel-header">
+    <span class="panel-title">
+      <span class="panel-title-icon">📋</span>
+      Query Result — {{ result|length }} row(s) returned
+    </span>
+    {% if result|length > 0 %}
+    <span class="risk-badge risk-low">✅ AUTHENTICATED</span>
+    {% else %}
+    <span class="risk-badge risk-info">INJECTION BLOCKED — no match</span>
+    {% endif %}
+  </div>
+  <div class="panel-body">
+    {% if result|length > 0 %}
+    <div class="result-table-wrap">
+      <table class="result-table">
+        <thead>
+          <tr><th>ID</th><th>USERNAME</th><th>ROLE</th><th>NOTES</th></tr>
+        </thead>
+        <tbody>
+          {% for row in result %}
+          <tr>
+            <td class="mono">{{ row.id }}</td>
+            <td><strong>{{ row.username }}</strong></td>
+            <td>{{ row.role }}</td>
+            <td class="text3">{{ row.notes }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="result-box success mt16">
+      ✅ Login successful — exact credentials matched. Note: passwords are not shown here.
+    </div>
+    {% else %}
+    <div class="result-box info">
+      🔒 No rows returned. The injection payload was treated as a literal string, not SQL.
+      Try <strong>admin / admin123</strong> to see a successful (legitimate) login.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function fill(u, p) {
+  document.getElementById('uField').value = u;
+  document.getElementById('pField').value = p;
+}
+</script>
+{% endblock %}

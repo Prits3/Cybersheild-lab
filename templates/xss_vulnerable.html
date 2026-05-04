@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}{% if safe_mode %}XSS Secure{% else %}XSS Demo{% endif %} — CyberShield{% endblock %}
+{% block breadcrumb %}{% if safe_mode %}XSS — Secure{% else %}XSS — Vulnerable{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  {% if safe_mode %}
+  <h1 class="page-title">
+    <span class="page-title-icon">🔒</span>
+    Cross-Site Scripting — Secure Version
+    <span class="risk-badge risk-low">FIXED</span>
+  </h1>
+  <p class="page-subtitle">
+    HTML escaping prevents injected scripts from executing. Try the same payloads —
+    they render as harmless text. Compare with the
+    <a href="/xss-demo">Vulnerable Version →</a>
+  </p>
+  {% else %}
+  <h1 class="page-title">
+    <span class="page-title-icon">💬</span>
+    Cross-Site Scripting (XSS) — Vulnerable
+    <span class="risk-badge risk-high">CVSS 7.4</span>
+  </h1>
+  <p class="page-subtitle">
+    User input is rendered as raw HTML — injected scripts execute in every visitor's browser.
+    Compare with the <a href="/xss-secure">Secure Version →</a>
+  </p>
+  {% endif %}
+</div>
+
+{% if safe_mode %}
+<div class="alert success">
+  <span class="alert-icon">✅</span>
+  <div>
+    <strong>Secure mode — html.escape() applied.</strong>
+    All HTML special characters are converted to entities before storage and display.
+    Injected scripts render as plain text — they never execute.
+  </div>
+</div>
+{% else %}
+<div class="alert danger">
+  <span class="alert-icon">⚡</span>
+  <div>
+    <strong>Vulnerable mode.</strong> Comments are stored and rendered without sanitisation.
+    Any HTML or JavaScript you submit will execute in the browser for every visitor.
+  </div>
+</div>
+{% endif %}
+
+<div class="grid-2">
+  <!-- Form -->
+  <div class="panel" style="margin-bottom:0">
+    <div class="panel-header">
+      <span class="panel-title"><span class="panel-title-icon">✏️</span> Post a Comment</span>
+    </div>
+    <div class="panel-body">
+      <form method="POST">
+        <div class="form-group">
+          <label class="form-label">AUTHOR NAME</label>
+          <input class="form-input" name="author" value="Visitor" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">COMMENT</label>
+          <textarea class="form-textarea" name="comment" id="commentField"
+                    placeholder="Post a comment — or an XSS payload..."></textarea>
+        </div>
+        <button type="submit" class="btn {% if safe_mode %}btn-primary{% else %}btn-danger{% endif %} btn-full">
+          {% if safe_mode %}🔒{% else %}⚡{% endif %}
+          Post Comment{% if not safe_mode %} (Unsafe){% endif %}
+        </button>
+      </form>
+
+      {% if not safe_mode %}
+      <div style="margin-top:18px">
+        <div class="form-label" style="margin-bottom:8px">DEMO PAYLOADS — CLICK TO FILL</div>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <button class="btn btn-ghost btn-sm"
+            onclick="setComment('<img src=x onerror=\'alert(\\\'XSS: \\\' + document.cookie)\'>')">
+            Alert with cookie value
+          </button>
+          <button class="btn btn-ghost btn-sm"
+            onclick="setComment('<b style=color:red;font-size:28px>⚠ INJECTED HTML!</b>')">
+            Bold red injected text
+          </button>
+          <button class="btn btn-ghost btn-sm"
+            onclick="setComment('<a href=javascript:alert(1)>Click me (XSS link)</a>')">
+            JavaScript href link
+          </button>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Explanation -->
+  <div class="panel" style="margin-bottom:0">
+    <div class="panel-header">
+      <span class="panel-title">
+        <span class="panel-title-icon">📖</span>
+        {% if safe_mode %}How the Fix Works{% else %}Why It's Dangerous{% endif %}
+      </span>
+    </div>
+    <div class="panel-body">
+      {% if safe_mode %}
+      <p class="text2 mb16" style="font-size:13px;line-height:1.7">
+        Before storing the comment, the server escapes all HTML special characters:
+      </p>
+      <div class="code-block safe mb16">import html
+
+author  = html.escape(request.form["author"])
+comment = html.escape(request.form["comment"])
+# &lt;script&gt; is stored as &amp;lt;script&amp;gt;</div>
+      <p class="text2" style="font-size:13px;line-height:1.7">
+        The browser sees <code>&amp;lt;script&amp;gt;</code> and renders it as the
+        literal characters <code>&lt;script&gt;</code> — never as executable HTML.
+      </p>
+      <div class="result-box success mt16" style="font-size:12px">
+        <strong>Remediation:</strong> Escape all user output, apply a Content-Security-Policy header,
+        and use <code>textContent</code> instead of <code>innerHTML</code> in JavaScript.
+      </div>
+      {% else %}
+      <p class="text2 mb16" style="font-size:13px;line-height:1.7">
+        The server stores your comment verbatim. The Jinja2 template renders it as
+        raw HTML using the <code>| safe</code> filter:
+      </p>
+      <div class="code-block danger mb16">&#123;&#123; comment | safe &#125;&#125;</div>
+      <p class="text2" style="font-size:13px;line-height:1.7">
+        When the page loads, the browser parses the comment as HTML. Any
+        <code>&lt;script&gt;</code>, <code>&lt;img onerror&gt;</code>, or event handler
+        executes immediately — for <em>every visitor</em> who views the page.
+        This is a Stored (Persistent) XSS vulnerability.
+      </p>
+      <div class="result-box danger mt16" style="font-size:12px">
+        <strong>Business impact:</strong> Stored XSS can steal session cookies, redirect users to
+        phishing pages, or silently exfiltrate data. Rated CVSS 7.4 — High.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Comment feed -->
+<div class="panel mt12">
+  <div class="panel-header flex-between">
+    <span class="panel-title">
+      <span class="panel-title-icon">💬</span>
+      Comment Feed — {{ comments|length }} comment(s)
+      {% if safe_mode %}
+      <span class="risk-badge risk-low" style="margin-left:8px">ESCAPED</span>
+      {% else %}
+      <span class="risk-badge risk-high" style="margin-left:8px">HTML RENDERED RAW</span>
+      {% endif %}
+    </span>
+    <button class="btn btn-ghost btn-sm" id="clearBtn">🗑 Clear All</button>
+  </div>
+  <div class="panel-body">
+    {% if comments %}
+      {% for c in comments %}
+      <div class="comment-card">
+        <div class="comment-meta">
+          <span class="comment-author">{{ c.author }}</span>
+          <span>·</span>
+          <span>{{ c.created_at }}</span>
+        </div>
+        <div class="comment-body">
+          {% if safe_mode %}
+            {{ c.comment }}
+          {% else %}
+            {{ c.comment | safe }}
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="text3" style="text-align:center;padding:24px">
+        No comments yet — post one above{% if not safe_mode %}, or try a payload{% endif %}.
+      </p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="disclaimer-box">
+  <span class="disclaimer-icon">⚠️</span>
+  <div>
+    <strong>Ethical Use Only</strong>
+    <p>XSS payloads here only affect your own local browser session.
+    Never inject scripts into real websites without explicit written authorisation.</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function setComment(val) {
+  document.getElementById('commentField').value = val;
+}
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+  if (!confirm('Clear all comments from the database?')) return;
+  fetch('/xss-clear', { method: 'POST' })
+    .then(() => location.reload());
+});
+</script>
+{% endblock %}

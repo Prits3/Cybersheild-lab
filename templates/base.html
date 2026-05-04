@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" id="appRoot">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}CyberShield Lab{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ── SIDEBAR ──────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <a href="/" class="brand-link">
+      <div class="brand-icon">⬡</div>
+      <div class="brand-text">
+        <span class="brand-name">CyberShield</span>
+        <span class="brand-sub">LAB</span>
+      </div>
+    </a>
+    <button class="sidebar-toggle" id="sidebarToggle" title="Collapse">‹</button>
+  </div>
+
+  <div class="sidebar-section">MODULES</div>
+  <nav class="sidebar-nav">
+    <a href="/" class="sidebar-link {% if request.endpoint == 'index' %}active{% endif %}">
+      <span class="slink-icon">⌂</span>
+      <span class="slink-text">Dashboard</span>
+    </a>
+    <a href="/sql-injection" class="sidebar-link {% if request.endpoint == 'sql_injection' %}active{% endif %}">
+      <span class="slink-icon">🗄</span>
+      <span class="slink-text">SQL Injection</span>
+      <span class="slink-badge critical">CRIT</span>
+    </a>
+    <a href="/xss-demo" class="sidebar-link {% if request.endpoint == 'xss_demo' %}active{% endif %}">
+      <span class="slink-icon">💬</span>
+      <span class="slink-text">XSS Demo</span>
+      <span class="slink-badge high">HIGH</span>
+    </a>
+    <a href="/password-analyzer" class="sidebar-link {% if request.endpoint == 'password_analyzer' %}active{% endif %}">
+      <span class="slink-icon">🔐</span>
+      <span class="slink-text">Password Analyzer</span>
+      <span class="slink-badge medium">MED</span>
+    </a>
+    <a href="/dashboard" class="sidebar-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+      <span class="slink-icon">📊</span>
+      <span class="slink-text">Security Report</span>
+      <span class="slink-badge info">RPT</span>
+    </a>
+    <a href="/expo-guide" class="sidebar-link {% if request.endpoint == 'expo_guide' %}active{% endif %}">
+      <span class="slink-icon">🎤</span>
+      <span class="slink-text">Expo Guide</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-section">SYSTEM</div>
+  <div class="sidebar-status">
+    <div class="status-row">
+      <span class="pulse-dot"></span>
+      <span>DEMO ACTIVE</span>
+    </div>
+    <div class="status-row">
+      <span class="status-dot"></span>
+      <span>localhost:5001</span>
+    </div>
+    <div class="status-row">
+      <span class="status-dot"></span>
+      <span>SQLite ready</span>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <button class="expo-btn" id="expoToggle" title="Toggle Expo Mode">
+      <span class="slink-icon">⊞</span>
+      <span class="slink-text">Expo Mode</span>
+      <span class="expo-indicator" id="expoIndicator">OFF</span>
+    </button>
+    <button class="expo-btn" id="bizToggle" title="Business View" style="margin-top:6px">
+      <span class="slink-icon">💼</span>
+      <span class="slink-text">Business View</span>
+      <span class="expo-indicator">→</span>
+    </button>
+  </div>
+</aside>
+
+<!-- ── MAIN WRAP ─────────────────────────────────────── -->
+<div class="main-wrap" id="mainWrap">
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="breadcrumb">
+        <span class="breadcrumb-root">CyberShield Lab</span>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-page">{% block breadcrumb %}Dashboard{% endblock %}</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-badge">
+        <span class="pulse-dot"></span>
+        OFFLINE · DEMO DATA ONLY
+      </div>
+    </div>
+  </div>
+
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <div>
+        <span class="mono">CyberShield Lab</span> &mdash;
+        Built by <strong style="color:var(--accent)"><a href="https://github.com/Prits3" target="_blank" style="color:var(--accent);text-decoration:none">Pritika Timsina</a> &amp; <a href="https://github.com/Martysunshine" target="_blank" style="color:var(--accent);text-decoration:none">Martin Matysek</a></strong> &mdash;
+        <span>Combining data, business risk, and ethical hacking to explain cybersecurity impact.</span>
+      </div>
+      <div style="color:var(--text3);font-size:11px;font-family:'Share Tech Mono',monospace">
+        Python · Flask · SQLite · OWASP Top 10
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% block scripts %}{% endblock %}
+
+<!-- ── BUSINESS VIEW MODAL ──────────────────────────────── -->
+<div class="modal-overlay" id="bizModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">💼 Business View — Plain-Language Explanations</span>
+      <button class="modal-close" data-close-modal="bizModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.6">
+        Non-technical summary for stakeholders, clients, and decision-makers.
+      </p>
+      <div class="biz-card">
+        <span class="biz-icon">🗄</span>
+        <div>
+          <div class="biz-title">SQL Injection — Attacker Tricks the Database</div>
+          <div class="biz-desc">An attacker types special characters into a login form that fool the database into returning all user records — including passwords — without knowing any real credentials. It is equivalent to a skeleton key that opens every lock in the building.</div>
+          <div style="margin-top:8px"><span class="risk-badge risk-critical">CVSS 9.8 · Critical</span></div>
+        </div>
+      </div>
+      <div class="biz-card">
+        <span class="biz-icon">💬</span>
+        <div>
+          <div class="biz-title">XSS — Attacker Hides a Script in Your Website</div>
+          <div class="biz-desc">A malicious script is submitted through a comment or form and stored on the server. Every visitor who loads the page unknowingly runs the attacker's code — which can steal login sessions, redirect to phishing sites, or silently exfiltrate data.</div>
+          <div style="margin-top:8px"><span class="risk-badge risk-high">CVSS 7.4 · High</span></div>
+        </div>
+      </div>
+      <div class="biz-card">
+        <span class="biz-icon">🔑</span>
+        <div>
+          <div class="biz-title">Weak Passwords — Easy Account Takeover</div>
+          <div class="biz-desc">Modern hardware tests billions of password combinations per second. Common passwords like "password" or "Admin123" are cracked in under a second. If one user reuses a breached password, an attacker can compromise every system they access.</div>
+          <div style="margin-top:8px"><span class="risk-badge risk-medium">CVSS 5.3 · Medium</span></div>
+        </div>
+      </div>
+      <div class="biz-card">
+        <span class="biz-icon">📊</span>
+        <div>
+          <div class="biz-title">Security Report — Technical Risk Becomes a Business Decision</div>
+          <div class="biz-desc">A penetration-test report converts raw technical findings into prioritised actions. Each vulnerability is scored by severity, estimated by financial impact, and paired with a concrete fix — so leadership can allocate budget and set remediation timelines.</div>
+          <div style="margin-top:8px"><span class="risk-badge risk-info">Deliverable</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── EXPORT REPORT MODAL ──────────────────────────────── -->
+<div class="modal-overlay" id="exportModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">📄 Export Report</span>
+      <button class="modal-close" data-close-modal="exportModal">&times;</button>
+    </div>
+    <div class="modal-body" style="text-align:center;padding:36px 22px">
+      <div style="font-size:52px;margin-bottom:16px">📋</div>
+      <div style="font-size:16px;font-weight:700;color:var(--text1);margin-bottom:10px">Report Export Simulated</div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.7;max-width:380px;margin:0 auto 20px">
+        In a real engagement, this would generate a client-ready PDF containing all findings,
+        CVSS scores, business impact assessments, and a prioritised remediation roadmap.
+      </p>
+      <div class="result-box info" style="text-align:left;font-size:12px;max-width:380px;margin:0 auto 20px">
+        <strong>A real report includes:</strong><br>
+        Executive summary · CVSS-scored findings · Business impact per vulnerability ·
+        Remediation roadmap · Estimated cost of inaction
+      </div>
+      <button class="btn btn-outline" data-close-modal="exportModal">Close</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

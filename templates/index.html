@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+{% block title %}CyberShield Lab — Home{% endblock %}
+{% block breadcrumb %}Home{% endblock %}
+
+{% block content %}
+
+<!-- ── HERO ─────────────────────────────────────────────── -->
+<div class="page-header">
+  <h1 class="page-title">
+    <span class="page-title-icon">🛡</span>
+    CyberShield Lab
+    <span class="risk-badge risk-info">LIVE DEMO</span>
+  </h1>
+  <p class="page-subtitle">
+    Combining data analysis, business risk, and ethical hacking to explain real cybersecurity impact.
+  </p>
+  <p style="font-size:12px;color:var(--text3);margin-top:6px">
+    Built by <strong style="color:var(--accent)"><a href="https://github.com/Prits3" target="_blank" style="color:var(--accent);text-decoration:none">Pritika Timsina</a> &amp; <a href="https://github.com/Martysunshine" target="_blank" style="color:var(--accent);text-decoration:none">Martin Matysek</a></strong> &mdash;
+    Python · Flask · SQLite · OWASP Top 10 · Ethical Hacking
+  </p>
+</div>
+
+<!-- ── RISK SUMMARY ──────────────────────────────────────── -->
+<div class="stat-grid">
+  <div class="stat-card critical">
+    <div class="stat-value">2</div>
+    <div class="stat-label">Critical</div>
+  </div>
+  <div class="stat-card high">
+    <div class="stat-value">1</div>
+    <div class="stat-label">High</div>
+  </div>
+  <div class="stat-card medium">
+    <div class="stat-value">1</div>
+    <div class="stat-label">Medium</div>
+  </div>
+  <div class="stat-card low">
+    <div class="stat-value">1</div>
+    <div class="stat-label">Low</div>
+  </div>
+</div>
+
+<!-- ── QUICK LAUNCH + TERMINAL ───────────────────────────── -->
+<div class="grid-2 mb24">
+  <div class="panel" style="margin-bottom:0">
+    <div class="panel-header">
+      <span class="panel-title"><span class="panel-title-icon">🚀</span> Quick Launch</span>
+    </div>
+    <div class="panel-body" style="display:flex;flex-direction:column;gap:10px">
+      <a href="/sql-injection" class="btn btn-danger btn-full">
+        🗄 SQL Injection Lab
+        <span class="risk-badge risk-critical" style="margin-left:auto">CVSS 9.8</span>
+      </a>
+      <a href="/xss-demo" class="btn btn-warning btn-full">
+        💬 XSS Demo
+        <span class="risk-badge risk-high" style="margin-left:auto">CVSS 7.4</span>
+      </a>
+      <a href="/password-analyzer" class="btn btn-outline btn-full">
+        🔐 Password Analyzer
+        <span class="risk-badge risk-medium" style="margin-left:auto">CVSS 5.3</span>
+      </a>
+      <a href="/dashboard" class="btn btn-ghost btn-full">
+        📊 Security Report
+        <span class="risk-badge risk-info" style="margin-left:auto">5 findings</span>
+      </a>
+      <a href="/expo-guide" class="btn btn-ghost btn-full">
+        🎤 Expo Presenter Guide
+      </a>
+    </div>
+  </div>
+
+  <div class="terminal" style="margin-bottom:0">
+    <div class="terminal-bar">
+      <span class="term-dot red"></span>
+      <span class="term-dot yellow"></span>
+      <span class="term-dot green"></span>
+      <span class="terminal-title">cybershield-scan.sh</span>
+    </div>
+    <div class="terminal-body" id="termOutput"></div>
+  </div>
+</div>
+
+<!-- ── ABOUT THIS PROJECT ────────────────────────────────── -->
+<div class="pitch-banner">
+  <div style="display:flex;gap:32px;flex-wrap:wrap">
+    <div style="flex:1;min-width:220px">
+      <div class="pitch-title">About This Project</div>
+      <p class="pitch-sub">
+        CyberShield Lab is an interactive cybersecurity education platform built for live
+        demonstrations. It runs entirely offline, uses only fake data, and shows both the
+        attack and the fix side by side — making complex security concepts accessible to
+        technical and non-technical audiences alike.
+      </p>
+    </div>
+    <div style="flex:1;min-width:220px">
+      <div class="pitch-title" style="margin-bottom:8px">Concepts Covered</div>
+      <div class="stack-grid">
+        <span class="stack-tag">OWASP Top 10</span>
+        <span class="stack-tag">SQL Injection</span>
+        <span class="stack-tag">XSS</span>
+        <span class="stack-tag">CVSS Scoring</span>
+        <span class="stack-tag">Secure Coding</span>
+        <span class="stack-tag">Risk Reporting</span>
+        <span class="stack-tag">bcrypt</span>
+        <span class="stack-tag">CSP Headers</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PROBLEM / DEMO / SOLUTION / OUTCOME ───────────────── -->
+<div class="panel mb24">
+  <div class="panel-header">
+    <span class="panel-title"><span class="panel-title-icon">📖</span> The Full Picture</span>
+  </div>
+  <div class="panel-body">
+    <div class="grid-2" style="gap:12px">
+      <div class="result-box danger">
+        <strong style="display:block;margin-bottom:6px;color:var(--critical)">Problem</strong>
+        <p style="font-size:13px;color:var(--text2);line-height:1.7">
+          Insecure web applications expose businesses to data breaches, regulatory fines, and
+          reputational damage. The average breach costs <strong style="color:var(--text1)">$4.45M</strong>
+          — and over 90% stem from a handful of well-known, preventable vulnerability classes.
+        </p>
+      </div>
+      <div class="result-box info">
+        <strong style="display:block;margin-bottom:6px;color:var(--info)">Demo</strong>
+        <p style="font-size:13px;color:var(--text2);line-height:1.7">
+          This lab demonstrates SQL Injection, Cross-Site Scripting, weak password storage, and
+          plaintext credential exposure — with live, hands-on payloads that execute in real time
+          against a controlled local environment.
+        </p>
+      </div>
+      <div class="result-box success">
+        <strong style="display:block;margin-bottom:6px;color:var(--low)">Solution</strong>
+        <p style="font-size:13px;color:var(--text2);line-height:1.7">
+          Every vulnerability is paired with its fix: parameterized queries stop SQL injection,
+          HTML escaping stops XSS, bcrypt stops credential exposure, and rate-limiting stops
+          brute-force attacks. The secure version is one click away.
+        </p>
+      </div>
+      <div class="result-box warning">
+        <strong style="display:block;margin-bottom:6px;color:var(--high)">Outcome</strong>
+        <p style="font-size:13px;color:var(--text2);line-height:1.7">
+          Technical findings are translated into business impact: CVSS scores, financial risk,
+          and remediation priority — exactly the format delivered to clients at the end of a
+          real penetration-test engagement.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── BEFORE vs AFTER ───────────────────────────────────── -->
+<div class="panel mb24">
+  <div class="panel-header">
+    <span class="panel-title"><span class="panel-title-icon">⚖</span> Before vs After</span>
+    <span class="risk-badge risk-info">ATTACK → FIX</span>
+  </div>
+  <div class="panel-body">
+
+    <div class="form-label" style="margin-bottom:10px">SQL INJECTION — CVSS 9.8 CRITICAL</div>
+    <div class="compare-wrap">
+      <div class="compare-side before">
+        <div class="compare-label">Vulnerable — String Concatenation</div>
+        <div class="code-block danger" style="font-size:12px;margin-bottom:8px">query = "SELECT * FROM users
+WHERE username='" + user + "'
+AND password='" + pwd + "'"</div>
+        <p style="font-size:12px;color:var(--text2);line-height:1.6">
+          Typing <code>' OR '1'='1</code> breaks the WHERE clause and returns every row in the database.
+        </p>
+      </div>
+      <div class="compare-side after">
+        <div class="compare-label">Fixed — Parameterized Query</div>
+        <div class="code-block safe" style="font-size:12px;margin-bottom:8px">cursor.execute(
+  "SELECT * FROM users
+   WHERE username=? AND password=?",
+  (user, pwd)
+)</div>
+        <p style="font-size:12px;color:var(--text2);line-height:1.6">
+          All input is treated as data. The SQL structure is fixed at compile time — no injection possible.
+        </p>
+      </div>
+    </div>
+    <div class="compare-benefit mb24">
+      <strong style="color:var(--info)">Business benefit:</strong>
+      Prevents unauthorized database access and credential exposure that would constitute a critical data breach.
+    </div>
+
+    <div class="form-label" style="margin-bottom:10px">CROSS-SITE SCRIPTING (XSS) — CVSS 7.4 HIGH</div>
+    <div class="compare-wrap">
+      <div class="compare-side before">
+        <div class="compare-label">Vulnerable — Raw HTML Output</div>
+        <div class="code-block danger" style="font-size:12px;margin-bottom:8px">{# Jinja2 — bypasses auto-escaping #}
+{{ comment | safe }}
+
+# Injected scripts execute for
+# every visitor who loads the page</div>
+        <p style="font-size:12px;color:var(--text2);line-height:1.6">
+          The <code>| safe</code> filter renders HTML verbatim. Any JavaScript in a comment runs in the browser.
+        </p>
+      </div>
+      <div class="compare-side after">
+        <div class="compare-label">Fixed — HTML Escaping</div>
+        <div class="code-block safe" style="font-size:12px;margin-bottom:8px">import html
+
+# Escape before storing
+comment = html.escape(comment)
+
+{# Jinja2 default auto-escaping #}
+{{ comment }}</div>
+        <p style="font-size:12px;color:var(--text2);line-height:1.6">
+          Escaped characters render as visible text. <code>&lt;script&gt;</code> is never executed.
+        </p>
+      </div>
+    </div>
+    <div class="compare-benefit">
+      <strong style="color:var(--info)">Business benefit:</strong>
+      Prevents session hijacking, credential theft, and malicious redirects that would affect every visitor to the page.
+    </div>
+
+  </div>
+</div>
+
+<!-- ── STACK + CHECKLIST ─────────────────────────────────── -->
+<div class="grid-2 mb24">
+  <div class="panel" style="margin-bottom:0">
+    <div class="panel-header">
+      <span class="panel-title"><span class="panel-title-icon">🛠</span> Tech Stack</span>
+    </div>
+    <div class="panel-body">
+      <div class="stack-grid">
+        <span class="stack-tag">Python 3</span>
+        <span class="stack-tag">Flask</span>
+        <span class="stack-tag">SQLite</span>
+        <span class="stack-tag">Jinja2</span>
+        <span class="stack-tag">HTML5</span>
+        <span class="stack-tag">CSS3</span>
+        <span class="stack-tag">JavaScript ES6</span>
+        <span class="stack-tag">OWASP Top 10</span>
+        <span class="stack-tag">CVSS v3.1</span>
+      </div>
+      <div class="result-box info mt12" style="font-size:12px">
+        100% local stack. No cloud dependencies, no telemetry, no external API calls.
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:0">
+    <div class="panel-header">
+      <span class="panel-title"><span class="panel-title-icon">✅</span> Demo Integrity</span>
+    </div>
+    <div class="panel-body">
+      <div class="checklist">
+        <div class="checklist-item">
+          <span class="check-icon">✓</span>
+          Runs entirely on localhost — no internet required
+        </div>
+        <div class="checklist-item">
+          <span class="check-icon">✓</span>
+          Uses fake data only — no real credentials or PII
+        </div>
+        <div class="checklist-item">
+          <span class="check-icon">✓</span>
+          No external network calls made at any point
+        </div>
+        <div class="checklist-item">
+          <span class="check-icon">✓</span>
+          Every attack is paired with its fix side by side
+        </div>
+        <div class="checklist-item">
+          <span class="check-icon">✓</span>
+          CVSS scores reflect real-world industry severity ratings
+        </div>
+        <div class="checklist-item">
+          <span class="check-icon">✓</span>
+          Expo Mode for enlarged presentation text
+        </div>
+        <div class="checklist-item">
+          <span class="check-icon">✓</span>
+          Ethical use disclaimer displayed on every page
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="disclaimer-box">
+  <span class="disclaimer-icon">⚠️</span>
+  <div>
+    <strong>Ethical Use Only</strong>
+    <p>All attack demonstrations target a local SQLite database with fake data. Never reproduce
+    these techniques against any real system without explicit written authorisation from the
+    system owner. Unauthorised testing is illegal in most jurisdictions.</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const lines = [
+  "$ cybershield --scan localhost:5001",
+  "",
+  "[*] Starting vulnerability assessment...",
+  "[*] Target: CyberShield Lab (demo)",
+  "",
+  "[!] SQL Injection detected at /sql-injection",
+  "    Payload: ' OR '1'='1",
+  "    RISK: CRITICAL  CVSS 9.8",
+  "",
+  "[!] Stored XSS at /xss-demo",
+  "    Payload: <img src=x onerror=alert(1)>",
+  "    RISK: HIGH  CVSS 7.4",
+  "",
+  "[!] Plaintext passwords in demo_users",
+  "    RISK: CRITICAL  CVSS 9.1",
+  "",
+  "[+] Scan complete — 5 vulnerabilities found.",
+  "    Run /dashboard for full report.",
+  "$ _",
+];
+
+const out = document.getElementById('termOutput');
+let line = 0, char = 0, text = '';
+
+function type() {
+  if (line >= lines.length) return;
+  const l = lines[line];
+  if (char < l.length) {
+    text += l[char++];
+    out.textContent = text;
+    setTimeout(type, 22);
+  } else {
+    text += '\n';
+    out.textContent = text;
+    line++; char = 0;
+    setTimeout(type, 100);
+  }
+}
+
+type();
+</script>
+{% endblock %}
