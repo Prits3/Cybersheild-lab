@@ -7,7 +7,8 @@ import html
 app = Flask(__name__)
 app.secret_key = "cybershield-demo-only"
 
-DB_PATH = os.path.join(os.path.dirname(__file__), "database", "demo.db")
+_is_vercel = bool(os.environ.get("VERCEL"))
+DB_PATH = "/tmp/demo.db" if _is_vercel else os.path.join(os.path.dirname(__file__), "database", "demo.db")
 
 
 def get_db():
@@ -253,11 +254,14 @@ def expo_guide():
     return render_template("expo_guide.html")
 
 
-# ── Run ──────────────────────────────────────────────────────────────────────
+# ── Startup ──────────────────────────────────────────────────────────────────
+# Runs at import time so Vercel serverless picks it up on cold start.
+
+if not _is_vercel:
+    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+init_db()
 
 if __name__ == "__main__":
-    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
-    init_db()
     print("=" * 50)
     print("CyberShield Lab — starting on http://127.0.0.1:5001")
     print("=" * 50)
